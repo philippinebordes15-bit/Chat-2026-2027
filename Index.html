@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squad 26 — Connexion</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 12% 85%, #f7b08e 0%, transparent 40%),
+                radial-gradient(circle at 88% 15%, #f8c6ad 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #fff7f2 0%, #fde9de 100%);
+            color: #2b2420;
+            overflow-x: hidden;
+        }
+
+        /* Barre du haut */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 28px;
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(235, 190, 165, 0.35);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #2b2420;
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #2b2420;
+            font-size: 13px;
+        }
+
+        .server-pill {
+            background: #f3e4dc;
+            color: #7c5c4e;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        /* Zone de connexion */
+        #login-view {
+            position: relative;
+            min-height: calc(100vh - 65px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        /* Avatars flottants autour de la carte */
+        .floating-avatar {
+            position: absolute;
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 25px rgba(205, 120, 80, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .av-1 { top: 14%; left: 16%; }
+        .av-2 { top: 44%; left: 22%; width: 52px; height: 52px; font-size: 24px; }
+        .av-3 { bottom: 16%; left: 14%; }
+        .av-4 { top: 12%; right: 17%; }
+        .av-5 { top: 38%; right: 23%; width: 52px; height: 52px; font-size: 24px; }
+        .av-6 { bottom: 18%; right: 15%; }
+
+        /* Carte centrale */
+        .login-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 410px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 22px;
+            padding: 34px 32px;
+            box-shadow: 0 22px 50px rgba(185, 105, 70, 0.16);
+            text-align: center;
+        }
+
+        .avatar-stack {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stack-item {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2.5px solid #fff;
+            background: #fce4d6;
+            margin-left: -10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stack-item:first-child { margin-left: 0; }
+        .stack-count {
+            background: #f5ebe4;
+            color: #4a3a33;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .stats-line {
+            font-size: 12px;
+            color: #8a7368;
+            margin-bottom: 20px;
+        }
+
+        .login-card h1 {
+            font-size: 23px;
+            margin-bottom: 6px;
+            color: #1f1916;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #8a7368;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #3a2e29;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e6d6cd;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #2b2420;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #f0825b;
+        }
+
+        .btn-submit {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: #f0825b;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-submit:hover {
+            background: #e36e46;
+        }
+
+        .error-msg {
+            display: none;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #c93b2b;
+            background: #fdeceb;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .card-footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #9e887d;
+        }
+
+        /* Interface de chat après connexion */
+        #chat-view {
+            display: none;
+            max-width: 1000px;
+            margin: 28px auto;
+            padding: 0 20px;
+            grid-template-columns: 270px 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(185, 105, 70, 0.12);
+        }
+
+        .my-status-box {
+            margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0e2da;
+        }
+
+        .my-status-box select {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #e6d6cd;
+            font-size: 13px;
+        }
+
+        .member-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .status-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: #f5ebe4;
+            color: #6b4e40;
+            font-weight: 600;
+        }
+
+        .status-Présent { background: #e3f5e8; color: #1e7a3a; }
+        .status-Reviens { background: #fff3db; color: #a16600; }
+        .status-Absent { background: #fdeaea; color: #b42318; }
+        .status-Vacances { background: #e6f2ff; color: #175cd3; }
+
+        .chat-box {
+            display: flex;
+            flex-direction: column;
+            height: 520px;
+        }
+
+        .messages-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-right: 6px;
+            margin-bottom: 16px;
+        }
+
+        .msg {
+            background: #fff7f3;
+            border: 1px solid #f3dfd5;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .msg-read {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #8a7368;
+        }
+
+        .send-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .send-form input {
+            flex: 1;
+            padding: 11px 14px;
+            border: 1.5px solid #e6d6cd;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .send-form button {
+            padding: 0 20px;
+            border: none;
+            border-radius: 10px;
+            background: #f0825b;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 780px) {
+            .floating-avatar { display: none; }
+            #chat-view { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="logo">
+            <span class="logo-badge">♡</span>
+            Squad 26
+        </div>
+        <div class="server-pill">Serveur privé</div>
+    </header>
+
+    <!-- PAGE DE CONNEXION -->
+    <main id="login-view">
+        <div class="floating-avatar av-1">👩🏽</div>
+        <div class="floating-avatar av-2">🧑🏻</div>
+        <div class="floating-avatar av-3">👩🏾</div>
+        <div class="floating-avatar av-4">👩🏼</div>
+        <div class="floating-avatar av-5">👨🏻</div>
+        <div class="floating-avatar av-6">🧑🏾</div>
+
+        <section class="login-card">
+            <div class="avatar-stack">
+                <div class="stack-item">👩🏻</div>
+                <div class="stack-item">👨🏽</div>
+                <div class="stack-item">👩🏼</div>
+                <div class="stack-item">🧑🏾</div>
+                <div class="stack-item">👩🏽</div>
+                <div class="stack-item stack-count">+21</div>
+            </div>
+            <p class="stats-line">26 amis • 7 en ligne</p>
+
+            <h1>Bienvenue sur Squad 26</h1>
+            <p class="subtitle">Notre espace privé entre amis • 26 membres</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="identifiant">Identifiant</label>
+                    <input
+                        type="text"
+                        id="identifiant"
+                        placeholder="exemple Philippine"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe :</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="mot de passe"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn-submit">Se connecter au chat</button>
+                <div id="error-msg" class="error-msg">Mot de passe incorrect.</div>
+            </form>
+
+            <p class="card-footer">🔒 Espace privé sur invitation. Réservé aux membres.</p>
+        </section>
+    </main>
+
+    <!-- APERÇU DU CHAT APRÈS CONNEXION -->
+    <main id="chat-view">
+        <aside class="panel">
+            <div class="my-status-box">
+                <strong id="current-user-name">Philippine</strong>
+                <label for="my-status" style="display:block; font-size:12px; color:#8a7368; margin-top:6px;">
+                    Mon statut :
+                </label>
+                <select id="my-status">
+                    <option value="Présent">Présent</option>
+                    <option value="Reviens bientôt">Reviens bientôt</option>
+                    <option value="Absent">Absent</option>
+                    <option value="En vacances">En vacances</option>
+                    <option value="Pas en vacances">Pas en vacances</option>
+                </select>
+            </div>
+
+            <h3 style="font-size:14px; margin-bottom:12px;">Membres en ligne</h3>
+            <ul class="member-list" id="member-list"></ul>
+        </aside>
+
+        <section class="panel chat-box">
+            <div class="messages-list" id="messages-list"></div>
+            <form class="send-form" id="send-form">
+                <input type="text" id="msg-input" placeholder="Écrire un message..." required>
+                <button type="submit">Envoyer</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const MOT_DE_PASSE_COMMUN = "classe6420262027";
+        let utilisateurActuel = "";
+
+        const membres = [
+            { prenom: "Lucas", statut: "Reviens bientôt" },
+            { prenom: "Chloé", statut: "Absent" },
+            { prenom: "Thomas", statut: "En vacances" },
+            { prenom: "Camille", statut: "Présent" }
+        ];
+
+        const messages = [
+            {
+                auteur: "Lucas",
+                texte: "Salut tout le monde ! Vous faites quoi ce week-end ?",
+                heure: "10:15",
+                lusPar: ["Chloé", "Camille"]
+            }
+        ];
+
+        function classeStatut(statut) {
+            if (statut === "Présent") return "status-Présent";
+            if (statut === "Reviens bientôt") return "status-Reviens";
+            if (statut === "Absent") return "status-Absent";
+            if (statut === "En vacances") return "status-Vacances";
+            return "";
+        }
+
+        function afficherMembres() {
+            const ul = document.getElementById("member-list");
+            const monStatut = document.getElementById("my-status").value;
+            const tous = [{ prenom: utilisateurActuel + " (toi)", statut: monStatut }, ...membres];
+
+            ul.innerHTML = tous.map(m => `
+                <li class="member-item">
+                    <span>${m.prenom}</span>
+                    <span class="status-tag ${classeStatut(m.statut)}">${m.statut}</span>
+                </li>
+            `).join("");
+        }
+
+        function afficherMessages() {
+            const container = document.getElementById("messages-list");
+            container.innerHTML = messages.map(msg => `
+                <div class="msg">
+                    <div class="msg-header">
+                        <strong>${msg.auteur}</strong>
+                        <span style="color:#9e887d;">${msg.heure}</span>
+                    </div>
+                    <div>${msg.texte}</div>
+                    <div class="msg-read">Vu par : ${msg.lusPar.join(", ") || "personne pour l'instant"}</div>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const prenom = document.getElementById("identifiant").value.trim();
+            const mdp = document.getElementById("password").value;
+            const err = document.getElementById("error-msg");
+
+            if (mdp !== MOT_DE_PASSE_COMMUN) {
+                err.style.display = "block";
+                return;
+            }
+
+            err.style.display = "none";
+            utilisateurActuel = prenom || "Philippine";
+            document.getElementById("current-user-name").textContent = utilisateurActuel;
+
+            // Marque le premier message comme lu par l'utilisateur connecté
+            if (!messages[0].lusPar.includes(utilisateurActuel)) {
+                messages[0].lusPar.push(utilisateurActuel);
+            }
+
+            document.getElementById("login-view").style.display = "none";
+            document.getElementById("chat-view").style.display = "grid";
+            afficherMembres();
+            afficherMessages();
+        });
+
+        document.getElementById("my-status").addEventListener("change", afficherMembres);
+
+        document.getElementById("send-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const input = document.getElementById("msg-input");
+            const texte = input.value.trim();
+            if (!texte) return;
+
+            const maintenant = new Date();
+            const heure = maintenant.getHours().toString().padStart(2, "0") + ":" +
+                          maintenant.getMinutes().toString().padStart(2, "0");
+
+            messages.push({
+                auteur: utilisateurActuel,
+                texte: texte,
+                heure: heure,
+                lusPar: [utilisateurActuel]
+            });
+
+            input.value = "";
+            afficherMessages();
+        });
+    </script>
+</body>
+</html>
